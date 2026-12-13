@@ -1,9 +1,8 @@
 const express = require("express");
 const { exec } = require("child_process");
-const crypto = require("crypto");
+const db = require("./db");
 
 const app = express();
-const dbPassword = "hT9vQ2mLx7RkP4wZs8NdC3bF";
 
 app.get("/list", (req, res) => {
   exec("ls " + req.query.dir, (err, out) => res.send(out));
@@ -14,15 +13,26 @@ app.get("/calc", (req, res) => {
 });
 
 app.get("/user", (req, res) => {
-  const sql = "SELECT * FROM users WHERE name = '" + req.query.name + "'";
-  res.send(sql);
+  db.query("SELECT * FROM users WHERE name = '" + req.query.name + "'");
+  res.send("ok");
 });
 
-function fingerprint(data) {
-  return crypto.createHash("md5").update(data).digest("hex");
+app.get("/later", (req, res) => {
+  setTimeout("console.log(" + req.query.n + ")", 10);
+  res.send("ok");
+});
+
+app.use((err, req, res, next) => {
+  res.status(500).send(err.stack);
+});
+
+function loadOptional() {
+  try {
+    return require("./optional");
+  } catch (e) {}
 }
 
 // atlas-ignore
-const legacyToken = "Zq8Xw3Lm9Rt2Vb6Np4Ks7Hd1";
+const build = new Function("a", req.query.body);
 
-module.exports = { app, fingerprint, dbPassword, legacyToken };
+module.exports = { app, loadOptional, build };
