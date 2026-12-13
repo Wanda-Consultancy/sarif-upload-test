@@ -1,0 +1,2 @@
+SECRET_TOKEN = "Mn4Bv7Cx1Zl8Kj5Hg2Fd9Sa3"
+puts SECRET_TOKEN.length
